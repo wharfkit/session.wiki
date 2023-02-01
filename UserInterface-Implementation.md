@@ -2,7 +2,7 @@ As of tag `v0.3.0-ui-4` on Feb 1, 2023.
 
 **This WILL change rapidly, and this document will be out of date within weeks.**
 
-## SessionKit UI Layers
+## SessionKit UI Logic Description
 
 - The `SessionKit` accepts a `ui` parameter that implements `UserInterface`.
 - When `.login()` is called on the `SessionKit`, the `.onLogin` call is triggered on the `UserInterface`.
