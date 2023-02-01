@@ -8,7 +8,7 @@ A `UserInterface` is an interface that species a number of methods that are call
 
 [Source](https://github.com/wharfkit/session/blob/ui/src/kit.ts#L120-L140)
 
-```js
+```ts
 /**
  * Interface which a [[UserInteface]] plugins must implement.
  */
@@ -38,7 +38,7 @@ The `LoginContext` is passed to many of the `.login()` calls to provide informat
 
 [Source](https://github.com/wharfkit/session/blob/c8143ca98ba0de957c1f58855a54901ac9a7a203/src/kit.ts#L52-L83)
 
-```js
+```ts
 /**
  * Temporary context created for the duration of a [[Kit.login]] call.
  *
@@ -159,7 +159,7 @@ This class implements `UserInterface` and primarily just adds some potential log
 
 [Source](https://github.com/wharfkit/session/blob/c8143ca98ba0de957c1f58855a54901ac9a7a203/src/plugins/userinterface/headless.ts#L5-L39)
 
-```js
+```ts
 export class UserInterfaceHeadless implements UserInterface {
     public consoleLog = false
     public messages: string[] = []
