@@ -22,9 +22,6 @@ As of tag `v0.3.0-ui-4` on Feb 1, 2023.
 - When `.transact()` is called on the `Session`, it interacts with the UI by doing the following:
     - ...more to come about transactions
 
-
-it generates `Session` instances that pass down the `ui` property.
-
 ## UserInterface Interface
 
 A `UserInterface` is an interface that species a number of methods that are called during either the `login` or `transact` calls on a Session. 
