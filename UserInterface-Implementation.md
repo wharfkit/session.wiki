@@ -77,6 +77,82 @@ export class LoginContext {
 
 Just like the `LoginContext` being used in `.login()` calls, the `TransactContext` is used in the `.transact()` calls to facilitate UI interactions during a transaction.
 
+[Source](https://github.com/wharfkit/session/blob/c8143ca98ba0de957c1f58855a54901ac9a7a203/src/transact.ts#L60-L122)
+
+```ts
+/**
+ * Temporary context created for the duration of a [[Session.transact]] call.
+ *
+ * This context is used to store the state of the transact request and
+ * provide a way for plugins to add hooks into the process.
+ */
+export class TransactContext {
+    readonly abiProvider: AbiProvider
+    readonly client: APIClient
+    readonly fetch: Fetch
+    readonly hooks: TransactHooks = {
+        afterBroadcast: [],
+        afterSign: [],
+        beforeSign: [],
+    }
+    readonly permissionLevel: PermissionLevel
+    readonly transactPluginsOptions: TransactPluginsOptions
+    readonly ui: UserInterface
+
+
+    constructor(options: TransactContextOptions) {
+        this.abiProvider = options.abiProvider
+        this.client = options.client
+        this.fetch = options.fetch
+        this.permissionLevel = options.permissionLevel
+        this.transactPluginsOptions = options.transactPluginsOptions || {}
+        this.ui = options.ui
+        options.transactPlugins?.forEach((plugin: AbstractTransactPlugin) => {
+            plugin.register(this)
+        })
+    }
+
+
+    get accountName(): Name {
+        return this.permissionLevel.actor
+    }
+
+
+    get permissionName(): Name {
+        return this.permissionLevel.permission
+    }
+
+
+    get esrOptions(): SigningRequestEncodingOptions {
+        return {
+            abiProvider: this.abiProvider,
+            zlib,
+        }
+    }
+
+
+    addHook(t: TransactHookTypes, hook: TransactHook) {
+        this.hooks[t].push(hook)
+    }
+
+
+    async resolve(request: SigningRequest, expireSeconds = 120): Promise<ResolvedSigningRequest> {
+        // TODO: Cache the info/header first time the context resolves?
+        // If multiple plugins resolve the same request and call get_info, tapos might change
+        const info = await this.client.v1.chain.get_info()
+        const header = info.getTransactionHeader(expireSeconds)
+
+
+        // Load ABIs required to resolve this request
+        const abis = await request.fetchAbis(this.abiProvider)
+
+
+        // Resolve the request and return
+        return request.resolve(abis, this.permissionLevel, header)
+    }
+}
+```
+
 ## UserInterfaceHeadless Example
 
 This class implements `UserInterface` and primarily just adds some potential logging for testing purposes. It also serves as an example of how the interface above can be implemented.
