@@ -2,6 +2,29 @@ As of tag `v0.3.0-ui-4` on Feb 1, 2023.
 
 **This WILL change rapidly, and this document will be out of date within weeks.**
 
+## SessionKit UI Layers
+
+- The `SessionKit` accepts a `ui` parameter that implements `UserInterface`.
+- When `.login()` is called on the `SessionKit`, the `.onLogin` call is triggered on the `UserInterface`.
+- The `SessionKit` determines which other calls it needs to make, including:
+    - Check the `.walletPlugins` array and if more than one, call `.onSelectWallet()` on the `UserInterface.`
+    - The `.walletPlugins` converted to a `WalletPluginMetadata` array and is passed to this call via the `LoginContext`.
+    - This is awaited until the `UserInterface` returns the index of the array that matches the `WalletPlugin` the user selects.
+    - The `.login()` call continues and checks to see if the `WalletPlugin` requires the user to select a blockchain.
+    - If no blockchain is preselected and the user is required to select, call `.onSelectChain()` on the `UserInterface`.
+    - The list of blockchains is passed to the `.onSelectChain()` call again via the `LoginContext`.
+    - This is awaited until the `UserInterface` returns the chain ID (Checksum256) of the blockchain the user selects.
+- The `WalletPlugin.login()` method is triggered asking the wallet to return a selected chain ID and permission level.
+- A `Session` is created and returned as part of the `LoginResult` object from the original `.login()` call.
+- The `SessionKit` makes a `.onLoginResult` call against the `UserInterface` to indicate that the login is completed.
+- The resulting `Session` object is configured to use the selected wallet, chain, and permission.
+- The `.transact()` call can now be used on the `Session` object by the app.
+- When `.transact()` is called on the `Session`, it interacts with the UI by doing the following:
+    - ...more to come about transactions
+
+
+it generates `Session` instances that pass down the `ui` property.
+
 ## UserInterface Interface
 
 A `UserInterface` is an interface that species a number of methods that are called during either the `login` or `transact` calls on a Session. 
